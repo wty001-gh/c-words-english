@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 字母英文生字 | C Words English</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", Arial, sans-serif; background: #fffdf5; color: #333; }
+  header { text-align: center; padding: 18px 12px 8px; background: linear-gradient(90deg,#ffd54f,#ff8a65,#f06292,#ba68c8,#64b5f6,#4db6ac); color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.25); }
+  header h1 { margin: 0; font-size: clamp(24px, 4vw, 44px); }
+  header p { margin: 6px 0 8px; font-size: clamp(14px, 1.8vw, 20px); }
+  main { padding: 12px; max-width: 1800px; margin: 0 auto; }
+  .row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .card { background: #fff; border: 3px solid #ffe0b2; border-radius: 18px; padding: 8px; text-align: center; box-shadow: 0 3px 8px rgba(0,0,0,.08); display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform .12s; }
+  .card:hover { transform: translateY(-3px); }
+  .card.speaking { border-color: #ff7043; box-shadow: 0 0 0 4px #ffccbc; }
+  .card img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 12px; display: block; }
+  .en { font-size: clamp(18px, 2.4vw, 40px); font-weight: 800; color: #1565c0; margin: 6px 0 0; line-height: 1.1; word-break: break-word; }
+  .zh { font-size: clamp(15px, 1.8vw, 30px); color: #d84315; margin: 2px 0 6px; }
+  button.say { margin-top: auto; border: none; border-radius: 999px; background: #43a047; color: #fff; font-size: clamp(13px, 1.4vw, 22px); font-weight: 700; padding: 8px 14px; cursor: pointer; box-shadow: 0 3px 0 #2e7d32; }
+  button.say:active { transform: translateY(2px); box-shadow: 0 1px 0 #2e7d32; }
+  footer { text-align: center; color: #888; font-size: 13px; padding: 10px; }
+  #msg { display: none; text-align: center; background: #fff3cd; color: #7a5b00; padding: 8px; }
+  @media (max-width: 900px) { .row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } }
+  @media (max-width: 480px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔤 C 字母英文生字</h1>
+  <p>撳圖片或者「🔊 讀音」按鈕，聽下英文點讀 · Tap a picture or the 🔊 button to hear the word</p>
+</header>
+<div id="msg">呢個瀏覽器唔支援讀音功能，請試下用 Chrome、Edge 或 Safari。</div>
+<main id="grid"></main>
+<footer>小學一年班 · C 開頭英文名詞</footer>
+<script>
+const WORDS = [["Cat", "貓"], ["Car", "汽車"], ["Cake", "蛋糕"], ["Cap", "帽"], ["Card", "卡片"], ["Carrot", "紅蘿蔔"], ["Chair", "椅子"], ["Chicken", "雞"], ["Chocolate", "朱古力"], ["Clock", "鐘"], ["Cloud", "雲"], ["Coat", "外套"], ["Coin", "硬幣"], ["Cookie", "曲奇"], ["Corn", "粟米"], ["Cow", "牛"], ["Crab", "蟹"], ["Crayon", "蠟筆"], ["Cup", "杯"], ["Candy", "糖"], ["Camera", "相機"], ["Candle", "蠟燭"], ["Cage", "籠"], ["Carpet", "地毯"], ["Castle", "城堡"], ["Child", "小朋友"], ["Class", "班"], ["Classroom", "課室"], ["Clothes", "衣服"], ["Color", "顏色"], ["Computer", "電腦"], ["Corner", "角落"], ["Crown", "皇冠"], ["Cucumber", "青瓜"], ["Curtain", "窗簾"], ["Cupcake", "杯子蛋糕"], ["Cheese", "芝士"], ["Cherry", "車厘子"], ["Chick", "小雞"], ["Church", "教堂"], ["Circle", "圓形"], ["Circus", "馬戲團"], ["City", "城市"], ["Closet", "衣櫃"], ["Clown", "小丑"], ["Cocoa", "可可"], ["Coconut", "椰子"], ["Comb", "梳"], ["Comic", "漫畫"], ["Cone", "圓錐"], ["Cowboy", "牛仔"], ["Cracker", "餅乾"], ["Crocodile", "鱷魚"], ["Crow", "烏鴉"], ["Cube", "立方體"], ["Cupboard", "碗櫃"], ["Cushion", "墊子"], ["Cabin", "小屋"], ["Calendar", "日曆"], ["Camp", "營地"], ["Can", "罐頭"], ["Cart", "手推車"], ["Cave", "山洞"], ["Cereal", "麥片"], ["Chin", "下巴"]];
+const grid = document.getElementById("grid");
+const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+if (!canSpeak) document.getElementById("msg").style.display = "block";
+
+function speak(word, card) {
+  if (!canSpeak) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = "en-US";
+    u.rate = 0.85;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const v = voices.find(x => x.lang === "en-US") || voices.find(x => /^en/i.test(x.lang));
+    if (v) u.voice = v;
+    document.querySelectorAll(".card.speaking").forEach(c => c.classList.remove("speaking"));
+    if (card) card.classList.add("speaking");
+    u.onend = u.onerror = () => { if (card) card.classList.remove("speaking"); };
+    window.speechSynthesis.speak(u);
+  } catch (e) { /* ignore */ }
+}
+
+for (let i = 0; i < WORDS.length; i += 6) {
+  const row = document.createElement("section");
+  row.className = "row";
+  WORDS.slice(i, i + 6).forEach(([en, zh]) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.word = en;
+    const img = document.createElement("img");
+    img.src = "images/" + en.toLowerCase() + ".svg";
+    img.alt = en + " " + zh;
+    img.loading = "lazy";
+    const e = document.createElement("div"); e.className = "en"; e.textContent = en;
+    const z = document.createElement("div"); z.className = "zh"; z.textContent = zh;
+    const b = document.createElement("button"); b.className = "say"; b.type = "button"; b.textContent = "🔊 讀音";
+    b.setAttribute("aria-label", "播放 " + en + " 讀音");
+    card.append(img, e, z, b);
+    card.addEventListener("click", () => speak(en, card));
+    row.appendChild(card);
+  });
+  grid.appendChild(row);
+}
+</script>
+</body>
+</html>
